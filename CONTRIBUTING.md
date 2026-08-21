@@ -20,7 +20,7 @@ npm test           # vitest
 ```
 
 - **`npm run build`** — type-checks and compiles to `dist/` (`tsc`).
-- **`npm run lint`** — type-check only (`tsc --noEmit`).
+- **`npm run lint`** — type-check (`tsc --noEmit`) plus the file-size ratchet (see [Conventions](#conventions)).
 - **`npm test`** / **`npm run test:watch`** — the vitest suite.
 - **`npm run dev`** — run the server from source via `tsx`.
 - **`npm run docs:gen`** — rebuild the docs tool reference from the live schemas (see [Docs](#documentation)).
@@ -63,6 +63,13 @@ plugin/         # the Claude Code plugin (skills, agents, slash commands, hooks)
   - Validate filesystem paths against traversal/symlink escapes (resolve + contain to the intended root).
   - Validate values that reach a subprocess argv (reject leading `-` / control chars; use
     `--end-of-options` for git, etc.).
+- **File size** — `npm run lint` fails if a non-test file under `src/` crosses 1,000 lines, or if
+  one of the files already past that mark (named with its line count in
+  `scripts/file-size-baseline.json`) grows at all. The way to extend a monolith is to split it,
+  never to append to it. A genuine exception — a generated table, a file mid-split — adds or bumps
+  its entry in the same PR with a one-line `"reason"` (`{"path": …, "lines": …, "reason": "…"}`);
+  the reason is what the reviewer reads. Shrinking a baselined file makes the baseline stale: run
+  `node scripts/check-file-size.mjs --baseline` (it preserves reasons) and commit the result.
 - **Plugin skills** (`plugin/skills/<name>/SKILL.md`) — every skill ends with a
   `## Sources` section that distinguishes **Official** (vendor docs, node README,
   `/object_info`) from **Empirical** (working graphs, observed behaviour). A skill
