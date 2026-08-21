@@ -63,6 +63,13 @@ plugin/         # the Claude Code plugin (skills, agents, slash commands, hooks)
   - Validate filesystem paths against traversal/symlink escapes (resolve + contain to the intended root).
   - Validate values that reach a subprocess argv (reject leading `-` / control chars; use
     `--end-of-options` for git, etc.).
+- **anti-slop ratchet** — `npm run lint` runs `scripts/check-anti-slop.mjs`: seven vendored Oxlint
+  rules (`tools/oxlint/README.md`) against a per-file, per-rule baseline that may shrink and never
+  grow. A new `x as unknown as Foo`, `(): unknown`, `Reflect.get`, etc. fails the build — fix it, or
+  justify it at the site on one line: `// oxlint-disable-next-line anti-slop/<rule> -- <why>` (a
+  bare directive is rejected). When a change removes findings, run
+  `node scripts/check-anti-slop.mjs --baseline` in the same PR so the debt list pays down; never
+  hand-edit a count upward.
 - **Plugin skills** (`plugin/skills/<name>/SKILL.md`) — every skill ends with a
   `## Sources` section that distinguishes **Official** (vendor docs, node README,
   `/object_info`) from **Empirical** (working graphs, observed behaviour). A skill
