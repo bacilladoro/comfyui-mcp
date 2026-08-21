@@ -21,6 +21,13 @@ All notable changes to this project are documented here. This project adheres to
   for each was measured in Chromium rather than copied from a table — `.opus` as
   `audio/opus` and `.flac` as `audio/x-flac` are both refused by the browser
   before any decoder runs.
+  KNOWN LIMITATION, tracked in #2010: a HEADLESS client (paired phone / remote
+  viewer) has no audio card, and this change lets audio reach it — where it
+  previously got an honest "unsupported file type" refusal it now gets a card it
+  cannot play, acknowledged as shown. The user hears nothing either way; what
+  changed is that the agent is told it played. Fixing that needs an audio card on
+  the mobile side or a destination-correct gate (#2010/#2012/#2013), which is out
+  of scope here. #2017 covers the same shape for a stale desktop panel.
 
 - **Ollama refuses audio unless the model is a verified listener (#1972).** Native
   `/api/chat` carries audio in `message.images[]`. Most models HTTP 400 (fail
